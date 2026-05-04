@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    label{display: inline-block; width:80px;}
+    input,select{width: 120px;}
+    </style>
+</head>
+<body>
+    
+<label>Name</label> <input id="Namebox" type="text"> <br><br>
+<label>RollNo</label> <input id="Rollbox" type="text"> <br><br>
+<label>Section</label> <input id="Secbox" type="text"> <br><br>
+<label>Gender</label>
+<select id="Genbox">
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+</select>
+
+<hr> 
+<button id="Insbtn">INSERT</button>
+<button id="Selbtn">Select</button>
+<button id="Updbtn">UPDATE</button>
+<button id="Delbtn">DELETE</button>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyBUxUMDtEWrc9xIttN8zNpfkLXI7W15nio",
+    authDomain: "fire9db-1542e.firebaseapp.com",
+    projectId: "fire9db-1542e",
+    storageBucket: "fire9db-1542e.firebasestorage.app",
+    messagingSenderId: "717647426507",
+    appId: "1:717647426507:web:1dfe48be076034591dbc4e"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+
+  import { getDatabase, ref, get, set, child, update, remove } 
+  from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+  const db = getDatabase();
+
+  var namebox = document.getElementById("Namebox");
+  var rollbox = document.getElementById("Rollbox");
+  var secbox = document.getElementById("Secbox");
+  var genbox = document.getElementById("Genbox");
+
+  var Insbtn = document.getElementById("Insbtn");
+  var Selbtn = document.getElementById("Selbtn");
+  var Updbtn = document.getElementById("Updbtn");
+  var Delbtn = document.getElementById("Delbtn");
+
+  function InsertData(){
+    set(ref(db,"TheStudents/"+ rollbox.value),{
+        NameOfStd: namebox.value,
+        RollNo: rollbox.value,
+        Section: secbox.value,
+        Gender: genbox.value
+    })
+    .then(()=>{
+        alert("Data Inserted");
+    })
+    .catch((error)=>{
+        alert("unsuccessful, error" + error);
+    });
+}
+
+
+function SelectData(){
+    const dbref = ref(db);
+
+    get(child(dbref,"TheStudents/"+ rollbox.value)).then((snapshot)=>{
+        if(snapshot.exists())
+        {
+            namebox.value = snapshot.val().NameOfStd;
+            secbox.value = snapshot.val().Section;
+            genbox.value = snapshot.val().Gender;
+        }
+        else{
+            alert("No data found");
+        }
+    })
+    .catch((error)=>{
+        alert("unsuccessful, error" + error);
+    });
+}
+
+
+ function UpdateData(){
+update(ref(db,"TheStudents/"+ rollbox.value),{
+    NameOfStd: namebox.value,
+    Section: secbox.value,
+    Gender: genbox.value
+})
+ .then(()=>{
+     alert("Data Updated");
+ })
+ .catch((error)=>{
+     alert("unsuccessful, error" + error);
+ });
+}
+
+ function DeleteData(){
+remove(ref(db,"TheStudents/"+ rollbox.value))
+ .then(()=>{
+     alert("Data removed successfully");
+ })
+ .catch((error)=>{
+     alert("unsuccessful, error" + error);
+ });
+}
+
+    Insbtn.addEventListener("click", InsertData);
+    Selbtn.addEventListener("click", SelectData);
+    Updbtn.addEventListener("click", UpdateData);
+    Delbtn.addEventListener("click", DeleteData);
+
+
+</script>
+
+</body>
+</html>
